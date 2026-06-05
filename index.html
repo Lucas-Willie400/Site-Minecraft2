@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minecraft World – Início</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        /* ===== HERO PAGE SPECIFIC ===== */
+        body {
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(180deg, #1a3a5c 0%, #2d6a9f 40%, #4a9ede 70%, #87ceeb 100%);
+            overflow: hidden;
+        }
+
+        /* Pixel stars */
+        .stars {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            image-rendering: pixelated;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.3;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Sun pixel */
+        .sun {
+            position: absolute;
+            top: 60px;
+            right: 120px;
+            width: 64px;
+            height: 64px;
+            background: #FFD700;
+            box-shadow: 0 0 0 8px #FFD700, 0 0 0 16px rgba(255, 215, 0, 0.3);
+            image-rendering: pixelated;
+        }
+
+        /* Clouds pixel */
+        .cloud {
+            position: absolute;
+            background: #fff;
+            image-rendering: pixelated;
+            animation: floatCloud 20s linear infinite;
+            opacity: 0.9;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: #fff;
+        }
+
+        .cloud-1 {
+            width: 80px;
+            height: 24px;
+            top: 15%;
+            left: -100px;
+            animation-duration: 18s;
+        }
+
+        .cloud-1::before {
+            width: 40px;
+            height: 24px;
+            top: -16px;
+            left: 12px;
+        }
+
+        .cloud-2 {
+            width: 112px;
+            height: 32px;
+            top: 25%;
+            left: -150px;
+            animation-duration: 25s;
+            animation-delay: -8s;
+        }
+
+        .cloud-2::before {
+            width: 56px;
+            height: 32px;
+            top: -20px;
+            left: 20px;
+        }
+
+        .cloud-3 {
+            width: 64px;
+            height: 20px;
+            top: 10%;
+            left: -80px;
+            animation-duration: 22s;
+            animation-delay: -14s;
+        }
+
+        @keyframes floatCloud {
+            from {
+                left: -200px;
+            }
+
+            to {
+                left: 110%;
+            }
+        }
+
+        /* Ground pixel blocks */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 160px;
+            background:
+                repeating-linear-gradient(90deg, transparent 0 64px, rgba(0, 0, 0, 0.05) 64px 65px),
+                repeating-linear-gradient(0deg, transparent 0 64px, rgba(0, 0, 0, 0.05) 64px 65px),
+                #5D8A3C;
+        }
+
+        .ground::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 16px;
+            background: #74AA41;
+        }
+
+        .ground::after {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background:
+                repeating-linear-gradient(90deg, transparent 0 64px, rgba(0, 0, 0, 0.08) 64px 65px),
+                #8B5E3C;
+        }
+
+        /* Trees */
+        .tree {
+            position: absolute;
+            bottom: 120px;
+            image-rendering: pixelated;
+        }
+
+        .tree-trunk {
+            width: 24px;
+            height: 48px;
+            background: #5C4033;
+            margin: 0 auto;
+        }
+
+        .tree-leaves {
+            width: 72px;
+            height: 72px;
+            background: #2D6016;
+            position: absolute;
+            top: -56px;
+            left: -24px;
+        }
+
+        .tree-leaves::before {
+            content: '';
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            background: #3A7D1E;
+            top: -24px;
+            left: 12px;
+        }
+
+        /* Hero content */
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            margin-bottom: 180px;
+            animation: heroFadeIn 1s ease both;
+        }
+
+        @keyframes heroFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            color: #fff;
+            text-shadow:
+                4px 4px 0 #000,
+                8px 8px 0 rgba(0, 0, 0, 0.3);
+            letter-spacing: 4px;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero-logo span {
+            color: #74AA41;
+        }
+
+        .hero-sub {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.7rem;
+            color: #ddd;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.75rem;
+            color: #000;
+            background: #74AA41;
+            border: 3px solid #4a7a2a;
+            box-shadow: inset -3px -3px 0 #3d6622, inset 3px 3px 0 #9dda5a, 4px 4px 0 #000;
+            padding: 14px 28px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin: 8px;
+        }
+
+        .hero-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: inset -3px -3px 0 #3d6622, inset 3px 3px 0 #9dda5a, 2px 2px 0 #000;
+        }
+
+        .hero-btn.secondary {
+            background: #888;
+            border-color: #555;
+            box-shadow: inset -3px -3px 0 #444, inset 3px 3px 0 #bbb, 4px 4px 0 #000;
+            color: #fff;
+        }
+
+        .hero-btn.secondary:hover {
+            box-shadow: inset -3px -3px 0 #444, inset 3px 3px 0 #bbb, 2px 2px 0 #000;
+        }
+
+        /* NAV CARDS */
+        .nav-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px 24px 80px;
+        }
+
+        .nav-card {
+            background: #c6b589;
+            border: 4px solid #000;
+            padding: 0;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-6px);
+            z-index: 2;
+        }
+
+        .nav-card-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            image-rendering: pixelated;
+            border-bottom: 4px solid #000;
+        }
+
+        .nav-card-body {
+            padding: 16px;
+            text-align: center;
+        }
+
+        .nav-card-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.65rem;
+            color: #2c1810;
+            line-height: 1.6;
+        }
+
+        .nav-card-tag {
+            display: inline-block;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            padding: 4px 8px;
+            margin-top: 8px;
+            color: #fff;
+        }
+
+        .tag-green {
+            background: #3A7D1E;
+        }
+
+        .tag-red {
+            background: #8B0000;
+        }
+
+        .tag-blue {
+            background: #1a3a7a;
+        }
+
+        .tag-gold {
+            background: #B8860B;
+            color: #000;
+        }
+
+        .tag-purple {
+            background: #4B0082;
+        }
+
+        /* Steve floating pixel art */
+        .steve-float {
+            position: absolute;
+            bottom: 170px;
+            right: 5%;
+            width: 64px;
+            animation: bobSteve 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes bobSteve {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-16px);
+            }
+        }
+
+        /* Section label */
+        .section-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.8rem;
+            text-align: center;
+            color: #2c1810;
+            padding: 40px 0 0;
+            letter-spacing: 2px;
+        }
+
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: #888;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            text-align: center;
+            padding: 20px;
+            border-top: 4px solid #333;
+            line-height: 2;
+        }
+
+        footer a {
+            color: #74AA41;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <section class="hero">
+        <!-- Pixel stars -->
+        <div class="stars" id="stars"></div>
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+
+        <!-- Trees -->
+        <div class="tree" style="left:3%">
+            <div class="tree-leaves"></div>
+            <div class="tree-trunk"></div>
+        </div>
+        <div class="tree" style="left:10%; bottom:130px;">
+            <div class="tree-leaves" style="width:56px;height:56px;top:-40px;left:-16px;"></div>
+            <div class="tree-trunk" style="height:36px;"></div>
+        </div>
+        <div class="tree" style="right:15%">
+            <div class="tree-leaves"></div>
+            <div class="tree-trunk"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-logo">MINE<span>CRAFT</span><br />WORLD</div>
+            <div class="hero-sub">▸ seu portal sobre o jogo ◂</div>
+            <a href="crafting.html" class="hero-btn">▶ Começar a Explorar</a>
+            <a href="mobs.html" class="hero-btn secondary">☠ Ver Mobs</a>
+        </div>
+
+        <!-- Steve pixel art (emoji placeholder) -->
+        <div class="steve-float" style="font-size:64px;line-height:1;">🧑‍🦰</div>
+
+        <div class="ground"></div>
+    </section>
+
+    <div style="background:#c6b589;">
+        <p class="section-label">▼ EXPLORE O MUNDO ▼</p>
+        <nav class="nav-cards">
+            <a href="index.html" class="nav-card">
+                <img src="https://minecraft.wiki/images/Grass_Block_JE7_BE6.png" alt="Início" class="nav-card-img"
+                    onerror="this.style.background='#74AA41';this.removeAttribute('src')">
+                <div class="nav-card-body">
+                    <div class="nav-card-title">🏠 INÍCIO</div>
+                    <span class="nav-card-tag tag-green">HOME</span>
+                </div>
+            </a>
+            <a href="crafting.html" class="nav-card">
+                <img src="https://minecraft.wiki/images/Crafting_Table_JE4_BE3.png" alt="Crafting" class="nav-card-img"
+                    onerror="this.style.background='#8B5E3C';this.removeAttribute('src')">
+                <div class="nav-card-body">
+                    <div class="nav-card-title">⚒ CRAFTING</div>
+                    <span class="nav-card-tag tag-gold">CRAFT</span>
+                </div>
+            </a>
+            <a href="mobs.html" class="nav-card">
+                <img src="https://minecraft.wiki/images/Creeper.png" alt="Mobs" class="nav-card-img"
+                    style="object-fit:contain;background:#1e3a1e;padding:8px;"
+                    onerror="this.style.background='#1e3a1e';this.removeAttribute('src')">
+                <div class="nav-card-body">
+                    <div class="nav-card-title">☠ MOBS</div>
+                    <span class="nav-card-tag tag-red">PERIGO</span>
+                </div>
+            </a>
+            <a href="biomas.html" class="nav-card">
+                <img src="https://minecraft.wiki/images/Plains_Biome.png" alt="Biomas" class="nav-card-img"
+                    onerror="this.style.background='#3a7d1e';this.removeAttribute('src')">
+                <div class="nav-card-body">
+                    <div class="nav-card-title">🌍 BIOMAS</div>
+                    <span class="nav-card-tag tag-blue">MUNDO</span>
+                </div>
+            </a>
+            <a href="quiz.html" class="nav-card">
+                <img src="https://minecraft.wiki/images/Book_and_Quill_JE2_BE2.png" alt="Quiz" class="nav-card-img"
+                    style="object-fit:contain;background:#c6b589;padding:8px;"
+                    onerror="this.style.background='#c6b589';this.removeAttribute('src')">
+                <div class="nav-card-body">
+                    <div class="nav-card-title">📖 QUIZ</div>
+                    <span class="nav-card-tag tag-purple">JS</span>
+                </div>
+            </a>
+        </nav>
+    </div>
+
+    <footer>
+        &copy; 2024 Minecraft World Fan Site &nbsp;|&nbsp; Não afiliado à Mojang / Microsoft<br />
+        <a href="index.html">Início</a> · <a href="crafting.html">Crafting</a> · <a href="mobs.html">Mobs</a> · <a
+            href="biomas.html">Biomas</a> · <a href="quiz.html">Quiz</a>
+    </footer>
+
+    <script>
+        // Generate pixel stars
+        const starsEl = document.getElementById('stars');
+        for (let i = 0; i < 40; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            s.style.left = Math.random() * 100 + '%';
+            s.style.top = Math.random() * 50 + '%';
+            s.style.animationDelay = Math.random() * 2 + 's';
+            starsEl.appendChild(s);
+        }
+    </script>
+</body>
+
+</html>

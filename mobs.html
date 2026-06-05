@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobs – Minecraft World</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+        }
+
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 48px 24px 80px;
+        }
+
+        .mobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 3px;
+            margin-top: 32px;
+        }
+
+        .mob-card {
+            background: #1a1a1a;
+            border: 3px solid #333;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .mob-card:hover {
+            transform: scale(1.02);
+            border-color: #74AA41;
+            z-index: 2;
+        }
+
+        /* Threat indicator stripe */
+        .mob-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+        }
+
+        .mob-card.hostile::before {
+            background: #b42020;
+        }
+
+        .mob-card.neutral::before {
+            background: #e8a020;
+        }
+
+        .mob-card.passive::before {
+            background: #3a9a3a;
+        }
+
+        .mob-card.boss::before {
+            background: #8B00FF;
+        }
+
+        .mob-img-wrap {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mob-img-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.15;
+            background-size: cover;
+            background-position: center;
+            filter: blur(2px);
+        }
+
+        .mob-img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            image-rendering: pixelated;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.8));
+            transition: transform 0.3s;
+        }
+
+        .mob-card:hover .mob-img {
+            transform: scale(1.1) translateY(-4px);
+        }
+
+        .mob-fallback {
+            font-size: 72px;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+        }
+
+        .mob-info {
+            padding: 16px 16px 16px 22px;
+        }
+
+        .mob-name {
+            font-size: 0.7rem;
+            color: #fff;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .mob-threat {
+            display: inline-block;
+            font-size: 0.45rem;
+            padding: 3px 8px;
+            margin-bottom: 10px;
+            border: 1px solid;
+        }
+
+        .threat-hostile {
+            color: #e05050;
+            border-color: #b42020;
+            background: rgba(180, 32, 32, 0.15);
+        }
+
+        .threat-neutral {
+            color: #e8c060;
+            border-color: #e8a020;
+            background: rgba(232, 160, 32, 0.15);
+        }
+
+        .threat-passive {
+            color: #60c860;
+            border-color: #3a9a3a;
+            background: rgba(58, 154, 58, 0.15);
+        }
+
+        .threat-boss {
+            color: #c080ff;
+            border-color: #8B00FF;
+            background: rgba(139, 0, 255, 0.15);
+        }
+
+        .mob-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .stat {
+            font-size: 0.42rem;
+            color: #888;
+            line-height: 1.8;
+        }
+
+        .stat strong {
+            color: #ccc;
+        }
+
+        .mob-desc {
+            font-size: 0.42rem;
+            color: #666;
+            line-height: 2;
+            border-top: 1px solid #2a2a2a;
+            padding-top: 8px;
+        }
+
+        /* Health hearts */
+        .hearts {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .heart {
+            font-size: 10px;
+        }
+
+        .heart.full {
+            filter: none;
+        }
+
+        .heart.empty {
+            opacity: 0.3;
+        }
+
+        /* Filter row */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .filter-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.48rem;
+            padding: 8px 14px;
+            border: 2px solid #333;
+            background: #1a1a1a;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #222;
+            color: #fff;
+            border-color: #666;
+        }
+
+        .filter-btn.f-hostile.active {
+            color: #e05050;
+            border-color: #b42020;
+        }
+
+        .filter-btn.f-neutral.active {
+            color: #e8c060;
+            border-color: #e8a020;
+        }
+
+        .filter-btn.f-passive.active {
+            color: #60c860;
+            border-color: #3a9a3a;
+        }
+
+        .filter-btn.f-boss.active {
+            color: #c080ff;
+            border-color: #8B00FF;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            font-size: 0.45rem;
+            color: #555;
+            align-items: center;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            display: inline-block;
+            margin-right: 4px;
+        }
+
+        .section-title {
+            font-size: 0.6rem;
+            color: #444;
+            margin-top: 40px;
+            margin-bottom: 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-top: 1px solid #222;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <nav class="topnav">
+        <a href="index.html" class="topnav-brand">⛏ MC WORLD</a>
+        <a href="index.html">Início</a>
+        <a href="crafting.html">Crafting</a>
+        <a href="mobs.html" class="active">Mobs</a>
+        <a href="biomas.html">Biomas</a>
+        <a href="quiz.html">Quiz</a>
+    </nav>
+
+    <div class="page-header" style="background:linear-gradient(135deg,#1a0505,#3d1010);">
+        <div class="page-header-bg"></div>
+        <h1>☠ BESTIÁRIO</h1>
+        <p>Conheça todas as criaturas do mundo de Minecraft</p>
+    </div>
+
+    <div class="content">
+        <div class="legend">
+            <span><span class="legend-dot" style="background:#b42020;"></span>Hostil</span>
+            <span><span class="legend-dot" style="background:#e8a020;"></span>Neutro</span>
+            <span><span class="legend-dot" style="background:#3a9a3a;"></span>Passivo</span>
+            <span><span class="legend-dot" style="background:#8B00FF;"></span>Chefe</span>
+        </div>
+
+        <div class="filter-row">
+            <button class="filter-btn active" onclick="filterMob('all',this)">Todos</button>
+            <button class="filter-btn f-hostile" onclick="filterMob('hostile',this)">☠ Hostis</button>
+            <button class="filter-btn f-neutral" onclick="filterMob('neutral',this)">⚠ Neutros</button>
+            <button class="filter-btn f-passive" onclick="filterMob('passive',this)">🐄 Passivos</button>
+            <button class="filter-btn f-boss" onclick="filterMob('boss',this)">👑 Chefes</button>
+        </div>
+
+        <div class="mobs-grid" id="mobsGrid"></div>
+    </div>
+
+    <footer class="site-footer">
+        &copy; 2024 Minecraft World Fan Site – Não afiliado à Mojang/Microsoft<br />
+        <a href="index.html">Início</a> · <a href="crafting.html">Crafting</a> · <a href="mobs.html">Mobs</a> · <a
+            href="biomas.html">Biomas</a> · <a href="quiz.html">Quiz</a>
+    </footer>
+
+    <script>
+        const mobs = [
+            {
+                name: "Creeper",
+                type: "hostile",
+                hp: 20,
+                dmg: "49 (explosão)",
+                drop: "Pólvora",
+                spawn: "Overworld (noite)",
+                img: "https://minecraft.wiki/images/Creeper.png",
+                bg: "#1e3a1e",
+                emoji: "💚",
+                desc: "O mob mais icônico do jogo. Se aproxima silenciosamente e explode causando enorme dano."
+            },
+            {
+                name: "Zombie",
+                type: "hostile",
+                hp: 20,
+                dmg: "2-6",
+                drop: "Carne podre, Cenoura, Batata",
+                spawn: "Overworld (noite)",
+                img: "https://minecraft.wiki/images/Zombie.png",
+                bg: "#1a3a2a",
+                emoji: "🧟",
+                desc: "Mob básico da noite. Queima ao sol e pode arremessar itens ao jogador."
+            },
+            {
+                name: "Skeleton",
+                type: "hostile",
+                hp: 20,
+                dmg: "2-4 (flechas)",
+                drop: "Osso, Flecha, Arco",
+                spawn: "Overworld (noite)",
+                img: "https://minecraft.wiki/images/Skeleton.png",
+                bg: "#2a2a2a",
+                emoji: "💀",
+                desc: "Arqueiro morto-vivo. Ataca à distância com arco e flechas."
+            },
+            {
+                name: "Enderman",
+                type: "neutral",
+                hp: 40,
+                dmg: "7-10",
+                drop: "Ender Pearl",
+                spawn: "Overworld, End",
+                img: "https://minecraft.wiki/images/Enderman.png",
+                bg: "#0d0d1a",
+                emoji: "🖤",
+                desc: "Criatura do End. Hostil ao olhar nos olhos. Teleporta ao tomar dano."
+            },
+            {
+                name: "Spider",
+                type: "neutral",
+                hp: 16,
+                dmg: "2-4",
+                drop: "Corda, Olho de Aranha",
+                spawn: "Overworld",
+                img: "https://minecraft.wiki/images/Spider.png",
+                bg: "#1a0d0d",
+                emoji: "🕷",
+                desc: "Passiva de dia, hostil à noite. Consegue escalar paredes verticalmente."
+            },
+            {
+                name: "Blaze",
+                type: "hostile",
+                hp: 20,
+                dmg: "5 (fogo)",
+                drop: "Blaze Rod",
+                spawn: "Nether Fortress",
+                img: "https://minecraft.wiki/images/Blaze.png",
+                bg: "#3a1a00",
+                emoji: "🔥",
+                desc: "Criatura do Nether. Voa e lança bolas de fogo. Essencial para poções."
+            },
+            {
+                name: "Ghast",
+                type: "hostile",
+                hp: 10,
+                dmg: "17 (bola de fogo)",
+                drop: "Lágrima de Ghast, Pólvora",
+                spawn: "Nether",
+                img: "https://minecraft.wiki/images/Ghast.png",
+                bg: "#2a1a1a",
+                emoji: "👻",
+                desc: "Monstro voador gigante do Nether. Lança bolas de fogo explosivas."
+            },
+            {
+                name: "Cow (Vaca)",
+                type: "passive",
+                hp: 10,
+                dmg: "—",
+                drop: "Couro, Bife",
+                spawn: "Planícies, Floresta",
+                img: "https://minecraft.wiki/images/Cow_JE3_BE3.png",
+                bg: "#1a1a0d",
+                emoji: "🐄",
+                desc: "Animal comum e essencial. Fornece leite com balde e couro para armadura inicial."
+            },
+            {
+                name: "Pig (Porco)",
+                type: "passive",
+                hp: 10,
+                dmg: "—",
+                drop: "Costeleta de Porco",
+                spawn: "Overworld (grama)",
+                img: "https://minecraft.wiki/images/Pig_JE4_BE3.png",
+                bg: "#2a1a1a",
+                emoji: "🐷",
+                desc: "Pode ser montado com sela e cenoura em vara. Boa fonte de alimento."
+            },
+            {
+                name: "Wither",
+                type: "boss",
+                hp: 300,
+                dmg: "8-12 + Wither II",
+                drop: "Estrela do Nether",
+                spawn: "Invocado pelo jogador",
+                img: "https://minecraft.wiki/images/Wither.png",
+                bg: "#0d001a",
+                emoji: "💜",
+                desc: "Chefe voador de três cabeças. Ao morrer cria um Beacon. Um dos mais difíceis do jogo."
+            },
+            {
+                name: "Ender Dragon",
+                type: "boss",
+                hp: 200,
+                dmg: "15 (mordida) + Ácido",
+                drop: "XP massivo, Portal do Fim",
+                spawn: "The End",
+                img: "https://minecraft.wiki/images/Ender_Dragon.png",
+                bg: "#0a0010",
+                emoji: "🐉",
+                desc: "Chefe final do jogo. Voa sobre o End e se cura nos cristais do End. Derrotá-la completa o objetivo principal."
+            },
+            {
+                name: "Wolf (Lobo)",
+                type: "neutral",
+                hp: 8,
+                dmg: "4",
+                drop: "—",
+                spawn: "Taiga, Floresta",
+                img: "https://minecraft.wiki/images/Wolf_JE8_BE3.png",
+                bg: "#1a1a1a",
+                emoji: "🐺",
+                desc: "Pode ser domesticado com ossos. Quando domesticado, luta ao lado do jogador."
+            },
+        ];
+
+        function renderMob(m) {
+            const hearts = Math.floor(m.hp / 2);
+            const heartHTML = Array.from({ length: Math.min(hearts, 10) }, () => `<span class="heart full">❤</span>`).join('');
+            return `
+    <div class="mob-card ${m.type}" data-type="${m.type}">
+      <div class="mob-img-wrap" style="background:${m.bg};">
+        <div class="mob-img-bg" style="background-image:url('${m.img}');"></div>
+        <img src="${m.img}" alt="${m.name}" class="mob-img"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        >
+        <span class="mob-fallback" style="display:none">${m.emoji}</span>
+      </div>
+      <div class="mob-info">
+        <div class="mob-name">${m.name.toUpperCase()}</div>
+        <span class="mob-threat threat-${m.type}">${m.type === 'hostile' ? '☠ HOSTIL' :
+                    m.type === 'neutral' ? '⚠ NEUTRO' :
+                        m.type === 'passive' ? '✓ PASSIVO' : '👑 CHEFE'
+                }</span>
+        <div class="hearts">${heartHTML}</div>
+        <div class="mob-stats" style="margin-top:8px;">
+          <div class="stat">HP<br/><strong>${m.hp} ❤</strong></div>
+          <div class="stat">DANO<br/><strong>${m.dmg}</strong></div>
+          <div class="stat">DROP<br/><strong>${m.drop}</strong></div>
+          <div class="stat">SPAWN<br/><strong>${m.spawn}</strong></div>
+        </div>
+        <div class="mob-desc">${m.desc}</div>
+      </div>
+    </div>
+  `;
+        }
+
+        function filterMob(type, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const grid = document.getElementById('mobsGrid');
+            const filtered = type === 'all' ? mobs : mobs.filter(m => m.type === type);
+            grid.innerHTML = filtered.map(renderMob).join('');
+        }
+
+        document.getElementById('mobsGrid').innerHTML = mobs.map(renderMob).join('');
+    </script>
+</body>
+
+</html>

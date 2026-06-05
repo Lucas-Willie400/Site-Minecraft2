@@ -1,0 +1,167 @@
+/* ===== GLOBAL MINECRAFT STYLES ===== */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+    --grass: #74AA41;
+    --grass-dark: #4a7a2a;
+    --dirt: #8B5E3C;
+    --stone: #7a7a7a;
+    --wood: #a0792a;
+    --sand: #dbcb8a;
+    --water: #3d7abf;
+    --lava: #c84a1a;
+    --gold: #FFD700;
+    --diamond: #5de6e6;
+    --obsidian: #1a0a2e;
+    --creeper: #3a9a3a;
+    --bg-panel: #c6b589;
+    --border: #000;
+    --text-dark: #2c1810;
+    --text-light: #f5f0e8;
+    --pixel-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #1a1a1a;
+    font-family: 'Press Start 2P', monospace;
+    image-rendering: pixelated;
+    color: var(--text-dark);
+}
+
+/* ===== NAV BAR ===== */
+.topnav {
+    background: #1a1a1a;
+    border-bottom: 4px solid var(--grass);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 0;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.topnav-brand {
+    font-size: 0.7rem;
+    color: var(--grass);
+    text-decoration: none;
+    padding: 16px 20px 16px 0;
+    border-right: 2px solid #333;
+    margin-right: 8px;
+    letter-spacing: 1px;
+}
+
+.topnav a {
+    font-size: 0.5rem;
+    color: #aaa;
+    text-decoration: none;
+    padding: 16px 12px;
+    transition: color 0.2s, background 0.2s;
+}
+
+.topnav a:hover,
+.topnav a.active {
+    color: var(--grass);
+    background: rgba(116, 170, 65, 0.1);
+}
+
+/* ===== PIXEL BUTTON ===== */
+.px-btn {
+    display: inline-block;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    padding: 10px 20px;
+    background: var(--grass);
+    color: #000;
+    border: 3px solid #000;
+    box-shadow: inset -3px -3px 0 var(--grass-dark), inset 3px 3px 0 #9dda5a, 3px 3px 0 #000;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.px-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: inset -3px -3px 0 var(--grass-dark), inset 3px 3px 0 #9dda5a, 1px 1px 0 #000;
+}
+
+.px-btn.red {
+    background: #b42020;
+    box-shadow: inset -3px -3px 0 #7a1010, inset 3px 3px 0 #e05050, 3px 3px 0 #000;
+    color: #fff;
+}
+
+.px-btn.blue {
+    background: #2050b4;
+    box-shadow: inset -3px -3px 0 #103080, inset 3px 3px 0 #5090e0, 3px 3px 0 #000;
+    color: #fff;
+}
+
+.px-btn.gold {
+    background: var(--gold);
+    box-shadow: inset -3px -3px 0 #c0a000, inset 3px 3px 0 #ffe060, 3px 3px 0 #000;
+}
+
+/* ===== PIXEL PANEL ===== */
+.px-panel {
+    background: var(--bg-panel);
+    border: 4px solid #000;
+    box-shadow: inset -4px -4px 0 #a09070, inset 4px 4px 0 #e8d9a8;
+}
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+    background: #1a3a1a;
+    border-bottom: 4px solid #000;
+    padding: 40px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.page-header-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0 64px, rgba(255, 255, 255, 0.03) 64px 65px),
+        repeating-linear-gradient(0deg, transparent 0 64px, rgba(255, 255, 255, 0.03) 64px 65px);
+}
+
+.page-header h1 {
+    position: relative;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: #fff;
+    text-shadow: 3px 3px 0 #000, 6px 6px 0 rgba(0, 0, 0, 0.3);
+    letter-spacing: 3px;
+}
+
+.page-header p {
+    position: relative;
+    font-size: 0.55rem;
+    color: #aaa;
+    margin-top: 12px;
+    letter-spacing: 1px;
+}
+
+/* ===== FOOTER ===== */
+.site-footer {
+    background: #111;
+    color: #555;
+    font-size: 0.45rem;
+    text-align: center;
+    padding: 20px;
+    border-top: 4px solid #333;
+    line-height: 2.5;
+}
+
+.site-footer a {
+    color: var(--grass);
+    text-decoration: none;
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crafting – Minecraft World</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body {
+            background: #2a2a2a;
+        }
+
+        .content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 48px 24px 80px;
+        }
+
+        /* Grid of recipes */
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .recipe-card {
+            background: #3d3d3d;
+            border: 4px solid #000;
+            box-shadow: inset -3px -3px 0 #222, inset 3px 3px 0 #555;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .recipe-name {
+            font-size: 0.65rem;
+            color: #fff;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #555;
+            padding-bottom: 8px;
+        }
+
+        .recipe-body {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Crafting grid 3x3 */
+        .craft-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 48px);
+            gap: 3px;
+            background: #1a1a1a;
+            border: 3px solid #000;
+            padding: 6px;
+            box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #000;
+            flex-shrink: 0;
+        }
+
+        .craft-cell {
+            width: 48px;
+            height: 48px;
+            background: #8b8b8b;
+            border: 2px solid #000;
+            box-shadow: inset -2px -2px 0 #444, inset 2px 2px 0 #bbb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+        }
+
+        .craft-cell.empty {
+            background: #5a5a5a;
+        }
+
+        /* Arrow */
+        .craft-arrow {
+            color: #aaa;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Result slot */
+        .result-slot {
+            width: 64px;
+            height: 64px;
+            background: #8b8b8b;
+            border: 3px solid #000;
+            box-shadow: inset -3px -3px 0 #444, inset 3px 3px 0 #bbb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .result-count {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 0.45rem;
+            color: #fff;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .recipe-desc {
+            font-size: 0.45rem;
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        /* Category bar */
+        .cat-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .cat-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            padding: 8px 14px;
+            background: #555;
+            color: #ddd;
+            border: 2px solid #333;
+            cursor: pointer;
+            box-shadow: inset -2px -2px 0 #333, inset 2px 2px 0 #777;
+            transition: background 0.15s;
+        }
+
+        .cat-btn.active,
+        .cat-btn:hover {
+            background: #74AA41;
+            color: #000;
+            box-shadow: inset -2px -2px 0 #4a7a2a, inset 2px 2px 0 #9dda5a;
+        }
+
+        /* Crafting table texture header */
+        .craft-table-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .craft-table-icon {
+            width: 56px;
+            height: 56px;
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+
+<body>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <nav class="topnav">
+        <a href="index.html" class="topnav-brand">⛏ MC WORLD</a>
+        <a href="index.html">Início</a>
+        <a href="crafting.html" class="active">Crafting</a>
+        <a href="mobs.html">Mobs</a>
+        <a href="biomas.html">Biomas</a>
+        <a href="quiz.html">Quiz</a>
+    </nav>
+
+    <div class="page-header" style="background:linear-gradient(135deg,#3d2b1a,#5c3f25);">
+        <div class="page-header-bg"></div>
+        <h1>⚒ CRAFTING GUIDE</h1>
+        <p>Aprenda a criar os itens mais importantes do jogo</p>
+    </div>
+
+    <div class="content">
+        <div class="craft-table-header">
+            <img src="https://minecraft.wiki/images/Crafting_Table_JE4_BE3.png" alt="Mesa de Crafting"
+                class="craft-table-icon"
+                onerror="this.style.fontSize='40px';this.textContent='🪵';this.removeAttribute('src');">
+            <div>
+                <div style="font-size:0.7rem;color:#fff;margin-bottom:8px;">Mesa de Crafting</div>
+                <div style="font-size:0.5rem;color:#aaa;line-height:2;">Use a mesa de crafting para criar itens com
+                    grade 3×3.<br />Cada receita tem um padrão específico a seguir.</div>
+            </div>
+        </div>
+
+        <div class="cat-bar" id="catBar">
+            <button class="cat-btn active" onclick="filterCat('all',this)">Todos</button>
+            <button class="cat-btn" onclick="filterCat('ferramentas',this)">⛏ Ferramentas</button>
+            <button class="cat-btn" onclick="filterCat('armas',this)">⚔ Armas</button>
+            <button class="cat-btn" onclick="filterCat('armadura',this)">🛡 Armadura</button>
+            <button class="cat-btn" onclick="filterCat('construcao',this)">🪵 Construção</button>
+            <button class="cat-btn" onclick="filterCat('uteis',this)">💡 Úteis</button>
+        </div>
+
+        <div class="recipes-grid" id="recipesGrid">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        &copy; 2024 Minecraft World Fan Site – Não afiliado à Mojang/Microsoft<br />
+        <a href="index.html">Início</a> · <a href="crafting.html">Crafting</a> · <a href="mobs.html">Mobs</a> · <a
+            href="biomas.html">Biomas</a> · <a href="quiz.html">Quiz</a>
+    </footer>
+
+    <script>
+        const recipes = [
+            {
+                name: "Espada de Diamante",
+                cat: "armas",
+                result: "⚔",
+                count: 1,
+                grid: ['', '💎', '', '', '💎', '', '', '🪵', ''],
+                desc: "A espada mais poderosa antes do Netherite. +7 de dano."
+            },
+            {
+                name: "Picareta de Ferro",
+                cat: "ferramentas",
+                result: "⛏",
+                count: 1,
+                grid: ['⚙', '⚙', '⚙', '', '🪵', '', '', '🪵', ''],
+                desc: "Minera pedra, carvão e ferro mais rápido. 250 de durabilidade."
+            },
+            {
+                name: "Arco",
+                cat: "armas",
+                result: "🏹",
+                count: 1,
+                grid: ['', '🪵', '🧵', '🪵', '', '🧵', '', '🪵', '🧵'],
+                desc: "Ataca à distância usando flechas como munição."
+            },
+            {
+                name: "Mesa de Crafting",
+                cat: "construcao",
+                result: "🪵",
+                count: 1,
+                grid: ['🌲', '🌲', '', '🌲', '🌲', '', '', '', ''],
+                desc: "Item essencial. Abre grade 3×3 de crafting."
+            },
+            {
+                name: "Tocha",
+                cat: "uteis",
+                result: "🔥",
+                count: 4,
+                grid: ['', '🪨', '', '', '🪵', '', '', '', ''],
+                desc: "Ilumina o ambiente e evita spawn de monstros."
+            },
+            {
+                name: "Capacete de Ouro",
+                cat: "armadura",
+                result: "👑",
+                count: 1,
+                grid: ['🥇', '🥇', '🥇', '🥇', '', '🥇', '', '', ''],
+                desc: "+2 pontos de armadura. Pigmens não te atacam com capacete de ouro."
+            },
+            {
+                name: "Pá de Diamante",
+                cat: "ferramentas",
+                result: "🪣",
+                count: 1,
+                grid: ['', '💎', '', '', '🪵', '', '', '🪵', ''],
+                desc: "Escava terra, areia e cascalho muito rapidamente."
+            },
+            {
+                name: "Fornalha",
+                cat: "uteis",
+                result: "🔴",
+                count: 1,
+                grid: ['🪨', '🪨', '🪨', '🪨', '', '🪨', '🪨', '🪨', '🪨'],
+                desc: "Funde minérios e cozinha alimentos usando combustível."
+            },
+            {
+                name: "Porta de Madeira",
+                cat: "construcao",
+                result: "🚪",
+                count: 3,
+                grid: ['🌲', '🌲', '', '🌲', '🌲', '', '🌲', '🌲', ''],
+                desc: "Bloqueia a entrada de monstros. Pode ser aberta por jogadores."
+            },
+            {
+                name: "Cama",
+                cat: "uteis",
+                result: "🛏",
+                count: 1,
+                grid: ['', '', '', '🐑', '🐑', '🐑', '🌲', '🌲', '🌲'],
+                desc: "Permite dormir e redefinir seu ponto de respawn."
+            },
+            {
+                name: "Elmo de Ferro",
+                cat: "armadura",
+                result: "⛑",
+                count: 1,
+                grid: ['⚙', '⚙', '⚙', '⚙', '', '⚙', '', '', ''],
+                desc: "+2 pontos de armadura. Parte básica de proteção."
+            },
+            {
+                name: "Escada",
+                cat: "construcao",
+                result: "🪜",
+                count: 3,
+                grid: ['🪵', '', '🪵', '🪵', '🪵', '🪵', '🪵', '', '🪵'],
+                desc: "Permite subir e descer paredes facilmente."
+            },
+        ];
+
+        function renderRecipe(r) {
+            const cellsHTML = r.grid.map(c =>
+                c ? `<div class="craft-cell">${c}</div>` : `<div class="craft-cell empty"></div>`
+            ).join('');
+            return `
+    <div class="recipe-card" data-cat="${r.cat}">
+      <div class="recipe-name">${r.result} ${r.name.toUpperCase()}</div>
+      <div class="recipe-body">
+        <div class="craft-grid">${cellsHTML}</div>
+        <div class="craft-arrow">➜</div>
+        <div class="result-slot">${r.result}<span class="result-count">${r.count > 1 ? r.count : ''}</span></div>
+      </div>
+      <div class="recipe-desc">${r.desc}</div>
+    </div>
+  `;
+        }
+
+        function filterCat(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const grid = document.getElementById('recipesGrid');
+            const filtered = cat === 'all' ? recipes : recipes.filter(r => r.cat === cat);
+            grid.innerHTML = filtered.map(renderRecipe).join('');
+        }
+
+        // Initial render
+        document.getElementById('recipesGrid').innerHTML = recipes.map(renderRecipe).join('');
+    </script>
+</body>
+
+</html>
